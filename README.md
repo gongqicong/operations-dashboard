@@ -2,7 +2,7 @@
 
 **试着把 A 的预算占比从 50% 拖到 65%。** 基准情景里，两个渠道平分时预计收回 22,500 元，差 1,500 元回本。若移 3,600 元给 A，合计预计收回 24,030 元，刚好越过广告费回收线。
 
-[下载单文件模拟器](https://github.com/gongqicong/operations-dashboard/raw/refs/heads/main/index.html) · [查看源代码](./index.html) · [回到主页](https://github.com/gongqicong)
+**[打开在线模拟器 →](https://gongqicong.github.io/operations-dashboard/)** · [下载单文件模拟器](https://github.com/gongqicong/operations-dashboard/raw/refs/heads/main/index.html) · [查看源代码](./index.html) · [回到主页](https://github.com/gongqicong)
 
 保存为 `index.html`，在浏览器中打开即可。没有安装步骤、账号、外部数据请求或埋点。所有数据均为模拟值，导出文件也会注明。
 
