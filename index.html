@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="调整两条投放渠道的预算与长尾收入，查看 30 天广告费回收率和达标范围。模拟数据，支持离线使用。">
+<title>投放预算模拟器 · 宫奇聪</title>
+<style>
+:root{--ink:#0b2830;--sub:#53696e;--line:#d9e3e2;--bg:#f3f7f6;--deep:#0b2631;--a:#007966;--b:#b25529;--mint:#54e5b5;--peach:#ffb079}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);background:white}
+.wrap{width:min(1140px,92%);margin:auto}
+nav,.brand,.top,.tools,.group,.between,.key,.kpi,.notes,footer{display:flex;align-items:center}
+nav,.top,.tools,.between,.notes,footer{justify-content:space-between}
+nav{height:68px}
+a{color:var(--a);text-underline-offset:4px}
+.brand{gap:12px;color:var(--ink);font-weight:700;text-decoration:none;letter-spacing:.02em}
+.brand svg{width:36px;height:36px}
+nav .group{gap:24px}
+nav a,footer a{color:var(--ink);text-decoration:none}
+nav a:hover,footer a:hover{text-decoration:underline}
+.key{gap:7px;font-size:13px}
+.key:before{content:"";background:currentColor;width:8px;height:8px;border-radius:100%}
+.sample{color:var(--a);font-weight:600}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,3vw,38px);font-weight:740;letter-spacing:-.04em;line-height:1.3}
+h2{font-size:18px;letter-spacing:-.02em}
+.top{padding:34px 0 22px;gap:18px}
+.top p{margin-top:7px;color:var(--sub)}
+button,select,input{color:inherit;font:inherit}
+button,summary,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:550;font-size:14px;padding:10px 15px;background:white;border:1px solid #c8d7d4;border-radius:9px;white-space:nowrap}
+button:hover{background:#e7f1ef}
+:focus-visible{outline:3px solid #1385c9;outline-offset:4px}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.download{background:var(--deep);border-color:var(--deep);color:#fff}
+.download:hover{background:#18434d}
+.tools{margin:0 0 18px;gap:12px}
+.choices{display:flex;background:#e4ecea;border-radius:10px;padding:4px;gap:3px}
+.choices button{padding:7px 16px;background:none;border:0;color:var(--sub);border-radius:7px}
+.choices button[aria-pressed="true"]{background:white;color:var(--a);font-weight:650;box-shadow:0 1px 4px #203e3522}
+.choices button:hover{color:var(--ink)}
+.reset{background:none;border:none;padding:6px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:355px minmax(0,1fr);gap:18px}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 26px;min-width:0}
+.config section{padding:20px 0 18px;border-bottom:1px solid var(--line)}
+.config section:last-of-type{border:0;padding-bottom:0}
+.config h2{border-bottom:1px solid var(--line);padding-bottom:16px}
+.config label,.label{font-size:14px;font-weight:650}
+.config output{font-size:16px;font-weight:680}
+.between{gap:8px}
+small,.muted{font-size:13px;color:var(--sub)}
+.a{color:var(--a)}.b{color:var(--b)}
+input[type=range]{display:block;appearance:none;width:100%;height:28px;margin:7px 0 3px;cursor:pointer;background:transparent;--tint:var(--a);--rail:#e2eae8}
+input[type=range].orange{--tint:var(--b)}
+input[type=range].balance{--rail:#e69262}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:linear-gradient(to right,var(--tint) var(--fill),var(--rail) var(--fill))}
+input[type=range]::-moz-range-track{height:6px;border-radius:8px;background:linear-gradient(to right,var(--tint) var(--fill),var(--rail) var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;border:4px solid var(--tint);background:#fff;width:20px;height:20px;margin-top:-7px;border-radius:50%;box-shadow:0 2px 5px #092d2c28}
+input[type=range]::-moz-range-thumb{border:4px solid var(--tint);background:#fff;width:13px;height:13px;border-radius:50%}
+.amount{display:flex;align-items:baseline;gap:5px}
+.amount .key{font-weight:700}
+#amountA,#amountB{font-weight:670;font-size:14px}
+.channel{margin-top:13px}
+#targets{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr)}
+#targets button{padding:7px 0;font-size:13px}
+.result{padding:26px 30px 23px;border:0;background:var(--deep);color:#f5fffb;display:flex;flex-direction:column}
+.result .muted,.result small{color:#b1c8ce}
+.result h2{font-size:16px;font-weight:550;color:#e5f5f5}
+.tag{font-size:13px;letter-spacing:.01em;color:var(--peach)}
+.tag.ok{color:var(--mint)}
+.kpi{align-items:flex-end;gap:30px;margin:8px 0 15px}
+strong#rate{font-size:clamp(38px,4.4vw,56px);letter-spacing:-.04em;line-height:1.2}
+.minis{display:flex;align-items:center;gap:26px;padding-bottom:3px}
+.minis b{display:block;font-size:19px;font-weight:630;line-height:1.4}
+.minis div{min-width:98px}
+.plot{border-top:1px solid #28505a;padding-top:16px;flex:1;display:flex;flex-direction:column}
+.plot .between{flex-wrap:wrap}
+.plot .key{font-size:12px}
+.legend{gap:16px;color:#c5d9dc}
+.legend span:before{width:16px;height:0;border-radius:0;background:none;border-top:3px solid var(--mint)}
+.legend span:last-child:before{border-top:2px dashed var(--peach)}
+#chart{width:100%;display:block;min-height:204px;flex:1;overflow:visible;cursor:crosshair;touch-action:pan-y}
+#chart text{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;fill:#b6cbd1}
+#chart .bubble{fill:#082732;font-weight:700}
+.verdict{padding:14px 0 0;border-top:1px solid #28505a;min-height:76px}
+.verdict b{color:var(--mint);font-size:16px;font-weight:650}
+.verdict p{color:#d1e4e6;font-size:14px;margin-top:4px}
+.tablebox{margin-top:18px}
+.notes{margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.scroller{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{text-align:right;padding:11px 14px;border-top:1px solid var(--line);font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+thead th{font-size:13px;color:var(--sub);font-weight:470}
+td:last-child{font-weight:700}
+td.pass{color:var(--a)}td.fail{color:var(--b)}
+details{margin:18px 0;padding:15px 1px;border-top:1px solid var(--line);font-size:14px}
+summary{font-weight:600}
+details p{margin-top:10px;max-width:880px;color:var(--sub)}
+footer{padding:20px 0 38px;color:var(--sub);font-size:13px;border-top:1px solid var(--line);gap:16px;flex-wrap:wrap}
+@media(max-width:960px){.layout{grid-template-columns:300px minmax(0,1fr)}.box{padding:20px}.kpi{display:block}.minis{margin-top:9px}.brand{font-size:14px}.plot .between{font-size:13px}.result h2{font-size:14px}.minis b{font-size:17px}}
+@media(max-width:765px){.layout{grid-template-columns:1fr;gap:14px}.result{grid-row:1}.top{padding:23px 0 16px;align-items:flex-start}.top p{font-size:13px}.tools{margin-bottom:13px}.wrap{width:93%}.choices button{font-size:13px;padding:7px 11px}.config .channel{margin-top:10px}.config section{padding:14px 0}.config h2{padding-bottom:12px}.tablebox{margin-top:14px}nav{height:58px}nav .group{gap:14px}nav a{font-size:13px}#chart{height:216px;min-height:180px;flex:auto}.plot{flex:none}.minis{gap:20px}.result{padding:19px}.kpi{display:flex;justify-content:space-between;align-items:center;gap:13px}.minis div{min-width:0}.tag{font-size:12px}strong#rate{font-size:37px}footer{font-size:12px}.top .download{font-size:13px;padding:8px 10px}}
+@media(max-width:520px){.top{display:block;position:relative}.top .download{position:absolute;top:22px;right:0}.top p{margin-top:12px}h1{font-size:23px;line-height:1.6}.kpi{display:block}.minis{margin-top:5px;gap:32px}.plot .key{font-size:11px}.legend{gap:10px}.choices button{font-size:12px;padding:8px}.reset{font-size:12px;padding:7px 1px}.box{padding:17px}.result .between{flex-wrap:wrap}.brand{gap:9px}.brand svg{width:30px;height:30px}#chart{height:198px}.notes{gap:5px}.tablebox th,.tablebox td{font-size:13px}.scroller{overflow:visible}table,tbody{display:block}thead{display:none}tbody{display:grid;grid-template-columns:1fr 1fr;gap:13px}tr{display:block;min-width:0}td,th{display:block;padding:8px 0;text-align:left}td:before{content:attr(data-label);display:block;font-size:12px;color:var(--sub);font-weight:400}}
+@media(max-width:365px){.choices button{padding:6px}.top .download{font-size:12px;padding:6px 7px}.top h1{font-size:21px}.brand{font-size:13px}nav .group{gap:9px}nav .group a{font-size:12px}.reset svg{display:none}}
+@media print{.download,.reset,.tools,nav .group a{display:none}body{background:white}.result{print-color-adjust:exact;-webkit-print-color-adjust:exact}.layout{grid-template-columns:1fr}.box{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="作品导航">
+<a class="brand" href="https://github.com/gongqicong"><svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#092330"/><circle cx="19" cy="19" r="11.5" stroke="white" stroke-width="4" fill="none"/><path d="M24 26h5l5 6h-6z" fill="white"/><path d="M13 22l5-5h4l4-5" stroke="#44e7b3" stroke-width="2.8" fill="none"/></svg>宫奇聪 · 增长运营</a>
+<div class="group"><span class="sample key">模拟数据</span><a href="https://github.com/gongqicong/operations-dashboard">GitHub ↗</a></div>
+</nav></header>
+<main class="wrap">
+<div class="top"><div><h1>这笔预算怎么分？</h1><p>预算 24,000 元，30 天能收回多少广告费？</p></div>
+<button type="button" class="download" id="download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出 CSV</button></div>
+<div class="tools"><div class="choices" id="scenarios" role="group" aria-label="选择测算情景">
+<button data-preset="base" aria-pressed="true">基准情景</button><button data-preset="short" aria-pressed="false">仅看首周</button><button data-preset="reverse" aria-pressed="false">B 后期反超</button>
+</div><button type="button" id="reset" class="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M4 11a8.2 8.2 0 1 1 1.8 7"/></svg>重置</button></div>
+<div class="layout">
+<aside class="box config" aria-label="参数">
+<h2>调整假设</h2>
+<section><div class="between"><label for="mix">渠道 A 预算占比</label><output for="mix" id="share">50%</output></div>
+<input id="mix" type="range" class="balance" min="0" max="100" step="1" value="50">
+<div class="between"><span class="amount a"><span class="key">A</span><span id="amountA"></span></span><span class="amount b"><span class="key">B</span><span id="amountB"></span></span></div>
+</section>
+<section><div class="label">长尾收入假设</div><small>整批 D7–D29 收入 ÷ 次留人数</small>
+<div class="between channel"><label for="tailA" class="key a">渠道 A</label><output id="showA" for="tailA"></output></div>
+<input type="range" id="tailA" min="0" max="12" step=".25" value="2.5">
+<div class="between channel"><label for="tailB" class="key b">渠道 B</label><output id="showB" for="tailB"></output></div>
+<input type="range" id="tailB" class="orange" min="0" max="12" step=".25" value="2.5">
+</section>
+<section><div class="label">30 天广告费回收目标</div><div class="choices" id="targets" role="group" aria-label="30 天广告费回收目标">
+<button data-goal="100" aria-pressed="true">100%</button><button data-goal="110" aria-pressed="false">110%</button><button data-goal="120" aria-pressed="false">120%</button><button data-goal="130" aria-pressed="false">130%</button></div></section>
+</aside>
+<section class="box result" aria-label="测算结果">
+<div class="between"><h2 id="rateTitle">预计 30 天回收率</h2><span class="tag" id="diff"></span></div>
+<div class="kpi"><strong id="rate">93.75%</strong><div class="minis"><div><small>预计收入</small><b id="revenue"></b></div><div><small id="gapLabel">距目标还差</small><b id="gap"></b></div></div></div>
+<div class="plot"><div class="between"><b>渠道 A 预算占比</b><div class="group legend"><span class="key">预计回收率</span><span class="key" id="legendTarget">目标 100%</span></div></div>
+<svg id="chart" role="img" aria-label="随渠道 A 投放占比变化的合计回收率"></svg></div>
+<div class="verdict" aria-live="polite" aria-atomic="true"><b id="decision"></b><p id="reason"></p></div>
+</section>
+</div>
+<section class="box tablebox"><div class="notes"><h2>分渠道核算</h2><span class="muted">所有金额均为模拟值 · 单位为元</span></div>
+<div class="scroller"><table><thead><tr><th scope="col">渠道</th><th scope="col">投放费</th><th scope="col">首周收入</th><th scope="col">次留人数</th><th scope="col">达标所需长尾系数</th><th scope="col">预计总收入</th><th scope="col">预计回收率</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<details><summary>查看计算方法与适用边界</summary>
+<p>两条渠道的模拟基线各花费 12,000 元。A 有 1,200 名次留用户，首周收入 10,800 元。B 有 600 名次留用户，首周收入 7,200 元。当前试算假设这些比例保持不变。即使某渠道预算为零，它的历史基线仍用于估算其他配比。</p>
+<p>首周覆盖激活日 D0 至 D6。预计 30 天收入等于首周收入加次留人数乘长尾系数。长尾系数的分子包含整批用户的后续收入。达标所需系数由目标收入减首周收入再除以次留人数，最低为零。选择“仅看首周”将两个长尾系数清零。</p>
+<p>总回收率等于预计收入除以总投放费。图上横轴为 A 的预算占比，范围按 1 个百分点取整。点击图表可调整配比。100% 仅覆盖投放成本。实际投放可能遇到价格上涨、用户构成改变和广告收入回填，扩大预算前要用成熟批次和小额增量实验复核。</p>
+<p><a href="https://github.com/gongqicong/growth-case-studies">对照投放漏斗 ↗</a>　<a href="https://github.com/gongqicong/roi-analysis">查看 Python 测算模型 ↗</a></p>
+</details>
+<noscript>请启用 JavaScript 运行模拟器。所有计算都在本地完成。</noscript>
+</main>
+<footer class="wrap"><span>Qicong Gong　/　移动应用增长与商业化</span><a href="https://github.com/gongqicong">更多运营案例 ↗</a></footer>
+<script id="model">
+"use strict";
+const TOTAL = 24000;
+function model(mix, a, b, goal) {
+  const channel = (name, share, base, usersPerYuan, tail) => {
+    const spend = Math.round(TOTAL * share / 100);
+    const users = Math.round(spend * usersPerYuan);
+    const week = Math.round(spend * base / 100);
+    const revenue = week + users * tail;
+    const need = Math.max(0, (goal - base) / 100 / usersPerYuan);
+    const rate = base + tail * usersPerYuan * 100;
+    return {name, spend, week, users, tail, need, revenue, rate};
+  };
+  const A = channel("A", mix, 90, 0.1, a), B = channel("B", 100-mix, 60, 0.05, b);
+  const revenue = A.revenue + B.revenue;
+  const rate = 100 * revenue / TOTAL;
+  const gap = revenue - TOTAL * goal / 100;
+  const valueAt = x => (x * A.rate + (100-x) * B.rate) / 100;
+  const good = Array.from({length:101},(_,x)=>x).filter(x=>valueAt(x)>=goal-1e-9);
+  return {A,B,revenue,rate,gap,goal,mix,min:good[0],max:good[good.length-1],valueAt};
+}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const money = n => "¥" + n.toLocaleString("zh-CN",{maximumFractionDigits:2});
+const pct = n => Number(n.toFixed(2)) + "%";
+const set = (id, value) => $(id).textContent = value;
+const presets = {base:[50,2.5,2.5,100],short:[50,0,0,100],reverse:[50,2,12,110]};
+let goal = 100, result;
+const sliders = ["mix","tailA","tailB"];
+const buttons = id => Array.from($(id).querySelectorAll("button"));
+function choose(key) {
+  const v = presets[key];
+  sliders.forEach((id,i)=>$(id).value = v[i]);
+  goal = v[3];
+  update();
+}
+function draw() {
+  const r = result, svg = $("chart");
+  const w = svg.clientWidth, h = svg.clientHeight;
+  if (w < 50 || h < 50) return;
+  const left = 47, right = w - 21, top = 31, bottom = h - 30;
+  const lo = Math.floor((Math.min(r.goal,r.A.rate,r.B.rate)-8)/20)*20;
+  const high = Math.ceil((Math.max(r.goal,r.A.rate,r.B.rate)+8)/20)*20;
+  const x = s => left + (right-left)*s/100;
+  const y = f => bottom - (bottom-top)*(f-lo)/(high-lo);
+  const text = (px,py,v,anchor="middle",cls="") => '<text x="'+px+'" y="'+py+'" text-anchor="'+anchor+'" class="'+cls+'">'+v+'</text>';
+  const line = (ax,ay,bx,by,color,width=1,dash="none") => '<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  let s = '<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#40ddb0" stop-opacity=".20"/><stop offset="1" stop-color="#40ddb0" stop-opacity=".02"/></linearGradient></defs>';
+  const step = high-lo>100?40:20;
+  for (let f=lo; f<=high; f+=step) {
+    s+=text(left-9,y(f)+4,pct(f),"end")+line(left,y(f),right,y(f),"#294650");
+  }
+  for(let i=0;i<=100;i+=25) s+=text(x(i),bottom+21,i+"%");
+  s+='<path d="M'+left+' '+bottom+' L'+left+' '+y(r.B.rate)+' L'+right+' '+y(r.A.rate)+' V'+bottom+' Z" fill="url(#shade)"/>';
+  s+=line(left,y(r.goal),right,y(r.goal),"#ffb079",2,"5 5");
+  s+=line(left,y(r.B.rate),right,y(r.A.rate),"#54e5b5",3);
+  const px=x(r.mix), py=y(r.rate), bx=Math.max(left+32,Math.min(right-32,px));
+  s+=line(px,py,px,bottom,"#a0ddcf",1,"3 4");
+  s+='<circle cx="'+px+'" cy="'+py+'" r="5.5" fill="#0b2631" stroke="#64f4c3" stroke-width="3"/>';
+  s+='<rect x="'+(bx-33)+'" y="'+(py-36)+'" width="66" height="23" rx="6" fill="#64f4c3"/>';
+  s+=text(bx,py-20,pct(r.rate),"middle","bubble");
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  svg.setAttribute("aria-label","渠道 A 预算占比从 0% 增至 100% 时，预计回收率从 "+pct(r.B.rate)+" 变为 "+pct(r.A.rate)+"。当前 "+pct(r.rate));
+  svg.innerHTML = s;
+}
+const columns=["投放费","首周收入","次留人数","达标所需长尾系数","预计总收入","预计回收率"];
+function update() {
+  const v = sliders.map(id=>{
+    const input = $(id), val = Number(input.value);
+    input.style.setProperty("--fill",val/Number(input.max)*100+"%");
+    return val;
+  });
+  const [mix,a,b] = v;
+  const r = result = model(mix,a,b,goal);
+  buttons("scenarios").forEach(el=>el.setAttribute("aria-pressed",String(presets[el.dataset.preset].every((n,i)=>n===[mix,a,b,goal][i]))));
+  buttons("targets").forEach(el=>el.setAttribute("aria-pressed",String(Number(el.dataset.goal)===goal)));
+  set("share",pct(mix));
+  $("mix").setAttribute("aria-valuetext","A "+mix+"%，B "+(100-mix)+"%");
+  for (const c of [r.A,r.B]) {
+    set("amount"+c.name,money(c.spend));
+    set("show"+c.name,c.tail.toFixed(2)+" 元");
+    $("tail"+c.name).setAttribute("aria-valuetext",c.tail.toFixed(2)+" 元");
+  }
+  set("rate",pct(r.rate));
+  set("revenue",money(r.revenue));
+  set("gapLabel",r.gap<0?"距目标还差":r.gap===0?"目标差额":"高出目标");
+  set("gap",money(Math.abs(r.gap)));
+  set("legendTarget","目标 "+pct(goal));
+  set("diff",r.gap===0?"正好达标":(r.gap<0?"低于":"高于")+"目标 "+Number(Math.abs(r.rate-goal).toFixed(3))+" 个百分点");
+  $("diff").classList.toggle("ok",r.gap>=0);
+  let decision, reason;
+  if (r.min===undefined) {
+    decision = "只调整预算配比，仍达不到目标";
+    reason = "当前假设下最高回收率为 "+pct(Math.max(r.A.rate,r.B.rate))+"。先核查获客成本和长尾收入，再决定是否追加预算。";
+  } else if(r.min===0 && r.max===100) {
+    decision = "两条渠道都达标，任何配比都能覆盖目标";
+    reason = r.A.rate===r.B.rate?"两边预计回收相同。下一步比较流量稳定性和可扩规模。":"先给渠道 "+(r.A.rate>r.B.rate?"A":"B")+" 增加小额测试预算，验证放量后的回收率。";
+  } else {
+    const minA = r.min>0;
+    const needed = minA ? r.min : 100-r.max;
+    const actual = minA ? mix : 100-mix;
+    decision = "渠道 "+(minA?"A":"B")+" 的预算占比至少为 "+pct(needed);
+    reason = r.gap>=0 ? "当前配比已达标。优先用小额增量实验确认获客价格是否稳定，再考虑扩大投入。" :
+      "可先试算把 "+money((needed-actual)*TOTAL/100)+" 从 "+(minA?"B 移到 A":"A 移到 B")+"。实际加量前，先验证增量回收。";
+  }
+  set("decision",decision);
+  set("reason",reason);
+  $("rows").innerHTML = [r.A,r.B].map(c=>{
+    const cells = [money(c.spend),money(c.week),c.users.toLocaleString("zh-CN"),c.spend?c.need.toFixed(2)+" 元":"—",money(c.revenue),c.spend?pct(c.rate):"—"];
+    return '<tr><th scope="row"><span class="key '+c.name.toLowerCase()+'">渠道 '+c.name+'</span></th>'+
+     cells.map((u,i)=>'<td data-label="'+columns[i]+'" class="'+(i===5&&c.spend?(c.rate>=goal?"pass":"fail"):"")+'">'+u+'</td>').join("")+'</tr>';
+  }).join("");
+  draw();
+}
+sliders.forEach(id=>$(id).addEventListener("input",update));
+$("reset").addEventListener("click",()=>choose("base"));
+buttons("scenarios").forEach(el=>el.addEventListener("click",()=>choose(el.dataset.preset)));
+buttons("targets").forEach(el=>el.addEventListener("click",()=>{goal=Number(el.dataset.goal);update()}));
+$("chart").addEventListener("click",e=>{
+  const r = $("chart").getBoundingClientRect();
+  $("mix").value = Math.max(0,Math.min(100,Math.round((e.clientX-r.left-47)/(r.width-68)*100)));
+  update();
+});
+$("download").addEventListener("click",()=>{
+  const r = result;
+  const data = [["模拟数据","渠道","预算占比%","投放费","首周收入","次留人数","长尾系数","目标%","达标所需长尾系数","预计30天收入","预计回收率%"],
+    ...[r.A,r.B].map(c=>["模拟",c.name,c.name==="A"?r.mix:100-r.mix,c.spend,c.week,c.users,c.tail,r.goal,c.spend?c.need.toFixed(2):"",c.revenue,c.spend?c.rate.toFixed(3):""]),
+    ["模拟","合计",100,TOTAL,r.A.week+r.B.week,r.A.users+r.B.users,"",r.goal,"",r.revenue,r.rate.toFixed(4)]];
+  const blob=new Blob(["\uFEFF"+data.map(row=>row.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob), link=document.createElement("a");
+  link.href=url;link.download="budget-A"+r.mix+"-goal"+r.goal+".csv";
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+choose("base");
+new ResizeObserver(draw).observe($("chart"));
+</script>
+</body>
+</html>
